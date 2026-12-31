@@ -2,7 +2,19 @@
 
 A command-line test for Markdown documentation.
 
-<!-- George: what Fingerpost is, the result in two lines, and the limits. -->
+Fingerpost takes a folder of pages and a list of questions written in a
+reader's own words. For each question it checks two things. Does a language
+model that sees only each page's title and summary pick the right page? Does
+that page then give an answer that contains what it should? It also checks
+each page's metadata.
+
+On the worked example, a six-page Slurm guide with 13 questions, two reworded
+summaries moved routing from 9/13 to 11/13. One of those two questions then
+reached a page that could not answer it, and the answer check caught that.
+
+Fingerpost is a first version. The sample is small, each question runs once,
+and the answer check is a string search. The numbers show how the method
+works. They do not prove that a set of docs is good.
 
 ## Install
 
@@ -277,7 +289,23 @@ run it again under a new label.
 [`examples/slurm-guide/`](examples/slurm-guide/) holds a short Slurm guide,
 its questions, and its runs.
 
-<!-- George: findings, and where AI was used and how it was checked. -->
+### Findings
+
+Three runs are recorded. The first used six easy questions and scored 6/6,
+which said little. Seven harder questions were added. On that set, routing
+went from 9/13 to 11/13 after two summaries were reworded, and checked
+answers went from 9/10 to 9/11. Two misses were left unfixed, and the runs
+exposed one false pass in the tool. [`RESULTS.md`](examples/slurm-guide/RESULTS.md)
+lists every miss and every known problem.
+
+### Where SI/AI was used
+
+An Agent was used throughout the generation of this project. Every file has been handled by the agent. Human-in-the-loop design, review, and testing was performed at each stage of development.
+
+Fingerpost itself calls a language model (Haiku). A run sends the text of your pages
+to Anthropic.
+
+Integrations with other models will be released in future versions.
 
 ## Develop
 
