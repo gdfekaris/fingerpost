@@ -1,0 +1,273 @@
+{
+  "fingerpost": "0.1.0",
+  "prompt_version": 1,
+  "label": "baseline",
+  "started_at": "2026-12-31T22:24:57Z",
+  "docs_root": "pages",
+  "git": {
+    "commit": "68da740",
+    "dirty": true
+  },
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "provider_notes": [
+    "No sampling parameter is sent: the Messages API rejects temperature, top_p, and top_k, so output is not forced to be deterministic.",
+    "Thinking is disabled, so that the token limits apply to the reply alone."
+  ],
+  "questions_file": "questions.yaml",
+  "questions_hash": "sha256:aaab95ee66ece3b505ac831a5e9719596fa70a6f49d2a7091e96ee763933d3f5",
+  "cards": [
+    {
+      "page": "cancel-a-job.md",
+      "title": "Cancel a job",
+      "summary": "Stop a running job or remove a pending job from the queue with scancel, then confirm that it has gone.",
+      "title_source": "front-matter",
+      "summary_source": "front-matter"
+    },
+    {
+      "page": "check-job-status.md",
+      "title": "Check the status of a job",
+      "summary": "Use squeue to see jobs that are waiting or running, and sacct to see how a finished job ended.",
+      "title_source": "front-matter",
+      "summary_source": "front-matter"
+    },
+    {
+      "page": "find-out-why-a-job-failed.md",
+      "title": "Find out why a job failed",
+      "summary": "Look up a finished job's state and exit code with sacct, then read its output file for the error.",
+      "title_source": "front-matter",
+      "summary_source": "front-matter"
+    },
+    {
+      "page": "find-out-why-a-job-is-waiting.md",
+      "title": "Find out why a job is waiting",
+      "summary": "Read the reason Slurm gives for a pending job with squeue and scontrol show job.",
+      "title_source": "front-matter",
+      "summary_source": "front-matter"
+    },
+    {
+      "page": "list-partitions-and-nodes.md",
+      "title": "List the partitions and nodes",
+      "summary": "Use sinfo to see the cluster's partitions, which one is the default, and whether its nodes are free.",
+      "title_source": "front-matter",
+      "summary_source": "front-matter"
+    },
+    {
+      "page": "run-a-first-job.md",
+      "title": "Run a first job",
+      "summary": "Write a three-line batch script, submit it with sbatch, and read the output file that Slurm writes.",
+      "title_source": "front-matter",
+      "summary_source": "front-matter"
+    }
+  ],
+  "results": [
+    {
+      "id": "q01",
+      "ask": "How do I submit a job in Slurm?",
+      "page": "run-a-first-job.md",
+      "route": {
+        "status": "hit",
+        "chosen": "run-a-first-job.md",
+        "raw": "{\"choice\": 6}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "To submit a job, save your script (for example `hello.sh`) in a folder the compute nodes can see, such as `/data`, then run `sbatch hello.sh`. Slurm prints a job ID such as `Submitted batch job 1` and writes the job's output to `slurm-<jobid>.out` in the folder you submitted from."
+      }
+    },
+    {
+      "id": "q02",
+      "ask": "Where is my job?",
+      "page": "check-job-status.md",
+      "route": {
+        "status": "hit",
+        "chosen": "check-job-status.md",
+        "raw": "{\"choice\": 2}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "To find a job that is still waiting or running, run `squeue`, which lists those jobs with their state in the `ST` column (`R` for running, `PD` for pending). If the output shows only the header row, the job is no longer waiting or running. In that case, give `sacct` the job ID that `sbatch` printed, for example `sacct -j 5 --format=JobID,JobName,State,ExitCode,Elapsed`, to see how it ended."
+      }
+    },
+    {
+      "id": "q03",
+      "ask": "My job seems to be not executing?",
+      "page": "find-out-why-a-job-is-waiting.md",
+      "route": {
+        "status": "hit",
+        "chosen": "find-out-why-a-job-is-waiting.md",
+        "raw": "{\"choice\": 4}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "If your job seems not to be executing, first check its state with `squeue`: a job that has not started shows `PD` in the `ST` column, and its reason appears in brackets in the last column. For the full record of one job, run `scontrol show job <jobid>` and look for the `JobState` and `Reason` fields. A reason of `Resources` means the job is next in line and waiting for busy nodes to free up, while `Priority` means other pending jobs are ahead of it; neither is an error, and you can wait for the job to start or [cancel it](cancel-a-job.md)."
+      }
+    },
+    {
+      "id": "q04",
+      "ask": "How do I cancel?",
+      "page": "cancel-a-job.md",
+      "route": {
+        "status": "hit",
+        "chosen": "cancel-a-job.md",
+        "raw": "{\"choice\": 1}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "To cancel a job, run `scancel` followed by the job ID, for example `scancel 2`. The command prints nothing when it works. You can confirm the job has left the queue by running `squeue`."
+      }
+    },
+    {
+      "id": "q05",
+      "ask": "My job failed.",
+      "page": "find-out-why-a-job-failed.md",
+      "route": {
+        "status": "hit",
+        "chosen": "find-out-why-a-job-failed.md",
+        "raw": "{\"choice\": 3}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "To find out why your job failed, first look up its record with `sacct -j <jobid> --format=JobID,JobName,State,ExitCode,Elapsed`, using the job ID that `sbatch` printed. Check the `State` and `ExitCode` columns: `FAILED` means the script ended with an exit status other than 0, and the first number in `ExitCode` is that exit status. Then read the output file, named `slurm-<jobid>.out` in the folder you submitted from, which holds anything the script printed before it failed, including any error message."
+      }
+    },
+    {
+      "id": "q06",
+      "ask": "I don't understand partitions.",
+      "page": "list-partitions-and-nodes.md",
+      "route": {
+        "status": "hit",
+        "chosen": "list-partitions-and-nodes.md",
+        "raw": "{\"choice\": 5}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "A partition is a named group of compute nodes, and every job runs in one partition. The page doesn't explain partitions in more depth than that. You can list them and see their nodes and state by running `sinfo`. On this test cluster there are two partitions: `cpu` is the default (marked with `*`), so a job that names no partition runs there, and it has one node, `c1`. The `gpu` partition exists but has no nodes, so a job sent there cannot start."
+      }
+    },
+    {
+      "id": "q07",
+      "ask": "What is Slurm?",
+      "page": "run-a-first-job.md",
+      "route": {
+        "status": "miss",
+        "chosen": null,
+        "raw": "{\"choice\": null}"
+      },
+      "answer": {
+        "status": "unchecked",
+        "missing": [],
+        "text": "Slurm is the program that runs your batch job for you on a compute node: you submit a script, Slurm runs it when a node is free, and it writes the output to a file. The page does not give a more formal definition of Slurm beyond this."
+      }
+    },
+    {
+      "id": "q08",
+      "ask": "When will the new version release?",
+      "page": "none",
+      "route": {
+        "status": "hit",
+        "chosen": null,
+        "raw": "{\"choice\": null}"
+      },
+      "answer": {
+        "status": "skipped",
+        "missing": [],
+        "text": ""
+      }
+    },
+    {
+      "id": "q09",
+      "ask": "Why is there a job error?",
+      "page": "find-out-why-a-job-failed.md",
+      "route": {
+        "status": "hit",
+        "chosen": "find-out-why-a-job-failed.md",
+        "raw": "{\"choice\": 3}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "The page does not say why a specific job error occurred, since the example job fails on purpose by running `exit 1`. It does explain how to find the cause: run `sacct -j <jobid> --format=JobID,JobName,State,ExitCode,Elapsed` to check the `State` and `ExitCode` columns, then read the output file `slurm-<jobid>.out` in the folder you submitted from. Any output the script printed before failing, along with any error message, will be in that file."
+      }
+    },
+    {
+      "id": "q10",
+      "ask": "My job is too slow",
+      "page": "find-out-why-a-job-is-waiting.md",
+      "route": {
+        "status": "miss",
+        "chosen": null,
+        "raw": "{\"choice\": null}"
+      },
+      "answer": {
+        "status": "not_found",
+        "missing": [],
+        "text": "NOT_FOUND"
+      }
+    },
+    {
+      "id": "q11",
+      "ask": "How do I find my gpus",
+      "page": "none",
+      "route": {
+        "status": "error",
+        "chosen": null,
+        "raw": "Page 5 covers listing partitions and nodes with sinfo and whether nodes are free, which is the closest match for locating GPU resources on the cluster.",
+        "reason": "malformed output twice"
+      },
+      "answer": {
+        "status": "skipped",
+        "missing": [],
+        "text": ""
+      }
+    },
+    {
+      "id": "q12",
+      "ask": "No output is shown",
+      "page": "check-job-status.md",
+      "route": {
+        "status": "miss",
+        "chosen": "find-out-why-a-job-failed.md",
+        "raw": "{\"choice\": 3}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "The question \"No output is shown\" is ambiguous and the page does not address a situation where a command prints nothing in general. The page only says that if `squeue` prints only the header row, you have no jobs waiting or running, and that `sacct` can show a finished job's record. Since that does not answer a reader asking about missing output in general, the answer is:\n\nNOT_FOUND"
+      }
+    },
+    {
+      "id": "q13",
+      "ask": "Where is my work?",
+      "page": [
+        "check-job-status.md",
+        "list-partitions-and-nodes.md"
+      ],
+      "route": {
+        "status": "hit",
+        "chosen": "check-job-status.md",
+        "raw": "{\"choice\": 2}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "The page doesn't say where your work is in a general sense, but it explains how to locate a job's status: run `squeue` to see jobs that are waiting or running, where the `ST` column shows `R` (running) or `PD` (pending), and the last column shows the node or the reason. If the job is no longer listed, it has ended, so run `sacct -j <jobid> --format=JobID,JobName,State,ExitCode,Elapsed` using the job ID that `sbatch` printed."
+      }
+    }
+  ],
+  "totals": {
+    "questions": 13,
+    "route_hit": 9,
+    "route_error": 1,
+    "answer_checked": 10,
+    "answer_pass": 9,
+    "answer_unchecked": 1,
+    "answer_skipped": 2
+  }
+}
