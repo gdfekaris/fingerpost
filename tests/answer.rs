@@ -53,7 +53,22 @@ fn not_found_when_the_model_replies_not_found() {
     assert_eq!(result.status, AnswerStatus::NotFound);
     assert!(result.missing.is_empty());
 
-    // Only the exact text counts. A sentence that mentions it is an answer.
+    // A reply that explains itself and then gives the marker on a line of its
+    // own is not found, even when the explanation holds a `must_say` string.
+    let mut provider = FakeProvider::replying(&[
+        "The page mentions coffee only in passing, so the answer is:\n\nNOT_FOUND\n",
+    ]);
+    let result = answer(&mut provider, &pages(), &q);
+    assert_eq!(result.status, AnswerStatus::NotFound);
+    assert!(result.missing.is_empty());
+
+    let mut provider = FakeProvider::replying(&["NOT_FOUND\nThe page is about the timer."]);
+    assert_eq!(
+        answer(&mut provider, &pages(), &q).status,
+        AnswerStatus::NotFound
+    );
+
+    // Only a whole line counts. A sentence that mentions it is an answer.
     let mut provider = FakeProvider::replying(&["NOT_FOUND, sorry."]);
     assert_eq!(
         answer(&mut provider, &pages(), &q).status,

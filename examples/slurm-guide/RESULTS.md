@@ -81,6 +81,8 @@ page, which does mention the `gpu` partition.
   Fingerpost treats a reply as not found only when `NOT_FOUND` is the whole
   reply, so it scored a pass. The true baseline answer score is 8/10. The
   tool was left unchanged between the runs so that they stay comparable.
+  Version 0.1.1 fixes this: a reply with a line that is exactly `NOT_FOUND`
+  now counts as not found. The run files here predate the fix.
 - **Output varies between runs.** The first-job page did not change, and q07's
   answer on it went from a short description of Slurm in the baseline to
   `NOT_FOUND` in the after run.

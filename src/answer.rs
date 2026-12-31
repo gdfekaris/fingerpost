@@ -92,7 +92,7 @@ pub fn answer(provider: &mut dyn Provider, pages: &[Page], question: &Question) 
         }
     };
 
-    if text.trim() == prompts::NOT_FOUND {
+    if says_not_found(&text) {
         return AnswerResult {
             status: AnswerStatus::NotFound,
             missing: Vec::new(),
@@ -114,6 +114,14 @@ pub fn answer(provider: &mut dyn Provider, pages: &[Page], question: &Question) 
         text,
         reason: None,
     }
+}
+
+/// True when any line of the reply is exactly `NOT_FOUND`. A model sometimes
+/// explains itself before or after the marker, and that explanation can
+/// contain a `must_say` string. A sentence that only mentions the marker is
+/// still an answer.
+pub fn says_not_found(reply: &str) -> bool {
+    reply.lines().any(|line| line.trim() == prompts::NOT_FOUND)
 }
 
 /// The `must_say` strings that do not appear in the answer, ignoring case.
