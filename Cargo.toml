@@ -2,7 +2,7 @@
 name = "fingerpost-cli"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 description = "A command-line test for Markdown documentation: do a reader's questions reach the right page, and does the page answer them?"
 license = "MIT"
 readme = "README.md"
