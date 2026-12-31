@@ -1,13 +1,14 @@
 ---
 title: Find out why a job is waiting
-summary: Read the reason Slurm gives for a pending job with squeue and scontrol show job.
+summary: Find out why a job is slow to start or stuck in the queue by reading the reason Slurm gives for a pending job with squeue and scontrol show job.
 owner: gdfekaris
 last_tested: 2026-12-31
 ---
 
 # Find out why a job is waiting
 
-A job that has not started is in the pending state. Slurm records a reason
+If a job seems slow or stuck, check first whether it has started at all. A job
+that has not started is in the pending state. Slurm records a reason
 for every pending job. This page covers the two reasons seen on the test
 cluster.
 

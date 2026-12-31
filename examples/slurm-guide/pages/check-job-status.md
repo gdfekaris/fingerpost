@@ -1,6 +1,6 @@
 ---
 title: Check the status of a job
-summary: Use squeue to see jobs that are waiting or running, and sacct to see how a finished job ended.
+summary: See whether a job is waiting, running, or finished, including when squeue shows nothing, using squeue for current jobs and sacct for finished ones.
 owner: gdfekaris
 last_tested: 2026-12-31
 ---
