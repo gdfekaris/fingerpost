@@ -1,0 +1,21 @@
+# Build output
+/target/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Scratch
+/notes/
+/scratch/
+
+# Logs, patches, editors, OS clutter
+*.log
+*.orig
+*.rej
+*.swp
+*~
+.idea/
+.vscode/
+.DS_Store
