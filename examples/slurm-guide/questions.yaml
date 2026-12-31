@@ -1,0 +1,24 @@
+- id: q01
+  ask: How do I submit a job in Slurm?
+  page: run-a-first-job.md
+  must_say: ["sbatch"]
+- id: q02
+  ask: Where is my job?
+  page: check-job-status.md
+  must_say: ["squeue"]
+- id: q03
+  ask: My job seems to be not executing?
+  page: find-out-why-a-job-is-waiting.md
+  must_say: ["scontrol show job"]
+- id: q04
+  ask: How do I cancel?
+  page: cancel-a-job.md
+  must_say: ["scancel"]
+- id: q05
+  ask: My job failed.
+  page: find-out-why-a-job-failed.md
+  must_say: ["sacct"]
+- id: q06
+  ask: I don't understand partitions.
+  page: list-partitions-and-nodes.md
+  must_say: ["sinfo"]
