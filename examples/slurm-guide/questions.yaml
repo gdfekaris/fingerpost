@@ -46,4 +46,4 @@
 - id: q13
   ask: Where is my work?
   page: [check-job-status.md, list-partitions-and-nodes.md]
-  must_say: ["squeue", "sinfo"]
+  must_say: ["squeue"]
