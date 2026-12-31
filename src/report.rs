@@ -1,4 +1,5 @@
-//! Renders a run as Markdown. Counts are always shown with their totals.
+//! Renders a run, or two runs side by side, as Markdown. Counts are always
+//! shown with their totals.
 
 use crate::answer::AnswerStatus;
 use crate::questions::Expected;
@@ -11,15 +12,7 @@ pub fn render_report(run: &RunRecord) -> String {
     let mut out = String::new();
 
     out.push_str(&format!("# Fingerpost run: {}\n\n", run.label));
-    out.push_str(&format!(
-        "{} · {} {} · prompts v{} · {} · {}\n\n",
-        run.started_at.get(..10).unwrap_or(&run.started_at),
-        run.provider,
-        run.model,
-        run.prompt_version,
-        count(run.cards.len(), "page"),
-        count(totals.questions, "question"),
-    ));
+    out.push_str(&format!("{}\n\n", describe(run)));
 
     out.push_str(&format!(
         "Routing: {}/{}\n",
@@ -91,6 +84,195 @@ pub fn render_report(run: &RunRecord) -> String {
     out.push_str(&format!(
         "{} is a small sample. Each question ran once; model output can vary\nbetween runs.\n",
         count(totals.questions, "question"),
+    ));
+    out
+}
+
+/// The date, provider, model, prompts version, and sizes of a run.
+fn describe(run: &RunRecord) -> String {
+    format!(
+        "{} · {} {} · prompts v{} · {} · {}",
+        run.started_at.get(..10).unwrap_or(&run.started_at),
+        run.provider,
+        run.model,
+        run.prompt_version,
+        count(run.cards.len(), "page"),
+        count(run.totals.questions, "question"),
+    )
+}
+
+/// The before-and-after report for two runs.
+pub fn render_compare(before: &RunRecord, after: &RunRecord) -> String {
+    let mut out = String::new();
+    out.push_str(&format!(
+        "# Fingerpost compare: {} → {}\n\n",
+        before.label, after.label
+    ));
+    out.push_str(&format!("Before: {}\n", describe(before)));
+    out.push_str(&format!("After: {}\n\n", describe(after)));
+    out.push_str(&format!(
+        "Routing: {}/{} → {}/{}\n",
+        before.totals.route_hit,
+        before.totals.questions,
+        after.totals.route_hit,
+        after.totals.questions
+    ));
+    out.push_str(&format!(
+        "Answers: {}/{} → {}/{}\n",
+        before.totals.answer_pass,
+        before.totals.answer_checked,
+        after.totals.answer_pass,
+        after.totals.answer_checked
+    ));
+
+    // Every question in either run, in the order of the before run, then any
+    // that only the after run has.
+    let mut ids: Vec<&str> = before.results.iter().map(|r| r.id.as_str()).collect();
+    for result in &after.results {
+        if !ids.contains(&result.id.as_str()) {
+            ids.push(&result.id);
+        }
+    }
+    let find = |run: &'_ RunRecord, id: &str| -> Option<usize> {
+        run.results.iter().position(|result| result.id == id)
+    };
+    let mut changed = Vec::new();
+    let mut unchanged = Vec::new();
+    for id in ids {
+        let old = find(before, id).map(|index| &before.results[index]);
+        let new = find(after, id).map(|index| &after.results[index]);
+        let status = |result: Option<&QuestionResult>| match result {
+            Some(result) => (result.route.status.as_str(), result.answer.status.as_str()),
+            None => ("—", "—"),
+        };
+        let (route_before, answer_before) = status(old);
+        let (route_after, answer_after) = status(new);
+        let ask = new.or(old).map_or("", |result| result.ask.as_str());
+        let row = format!(
+            "| {} | {} | {route_before} | {route_after} | {answer_before} | {answer_after} |\n",
+            cell(id),
+            cell(ask),
+        );
+        if route_before == route_after && answer_before == answer_after {
+            unchanged.push(row);
+        } else {
+            changed.push(row);
+        }
+    }
+    out.push_str(&format!(
+        "\n{} of {} changed status. Those rows come first.\n",
+        changed.len(),
+        count(changed.len() + unchanged.len(), "question"),
+    ));
+    out.push_str(
+        "\n| ID | Question | Routing before | Routing after | Answer before | Answer after |\n",
+    );
+    out.push_str("|---|---|---|---|---|---|\n");
+    for row in changed.iter().chain(&unchanged) {
+        out.push_str(row);
+    }
+
+    out.push_str("\n## Cards that changed\n\n");
+    let mut card_rows = Vec::new();
+    let mut warnings = Vec::new();
+    for old in &before.cards {
+        let Some(new) = after.cards.iter().find(|card| card.page == old.page) else {
+            warnings.push(format!(
+                "The page {} is in the before run and not in the after run.",
+                old.page
+            ));
+            continue;
+        };
+        if old.title != new.title {
+            card_rows.push(format!(
+                "| {} | title | {} | {} |\n",
+                cell(&old.page),
+                cell(&old.title),
+                cell(&new.title)
+            ));
+        }
+        if old.summary != new.summary {
+            let shown = |summary: &Option<String>| match summary {
+                Some(summary) => cell(summary),
+                None => "(none)".to_string(),
+            };
+            card_rows.push(format!(
+                "| {} | summary | {} | {} |\n",
+                cell(&old.page),
+                shown(&old.summary),
+                shown(&new.summary)
+            ));
+        }
+    }
+    for new in &after.cards {
+        if !before.cards.iter().any(|card| card.page == new.page) {
+            warnings.push(format!(
+                "The page {} is in the after run and not in the before run.",
+                new.page
+            ));
+        }
+    }
+    if card_rows.is_empty() {
+        out.push_str("None.\n");
+    } else {
+        out.push_str("| Page | Field | Before | After |\n|---|---|---|---|\n");
+        for row in card_rows {
+            out.push_str(&row);
+        }
+    }
+
+    out.push_str("\n## Misses after\n\n");
+    let after_misses = misses(&after.results);
+    if after_misses.is_empty() {
+        out.push_str("None.\n");
+    }
+    for miss in after_misses {
+        out.push_str(&format!("- {miss}\n"));
+    }
+
+    out.push_str("\n## Warnings\n\n");
+    let mut all_warnings = Vec::new();
+    if before.questions_hash != after.questions_hash {
+        all_warnings.push(
+            "The two runs used different question sets (the questions hashes differ), so their scores do not compare like for like. Rerun both with the same questions file.".to_string(),
+        );
+    }
+    if before.model != after.model {
+        all_warnings.push(format!(
+            "The two runs used different models: {} and {}.",
+            before.model, after.model
+        ));
+    }
+    if before.prompt_version != after.prompt_version {
+        all_warnings.push(format!(
+            "The two runs used different prompts: v{} and v{}.",
+            before.prompt_version, after.prompt_version
+        ));
+    }
+    all_warnings.append(&mut warnings);
+    if all_warnings.is_empty() {
+        out.push_str("None.\n");
+    }
+    for warning in all_warnings {
+        out.push_str(&format!("- {warning}\n"));
+    }
+
+    let sample = if before.totals.questions == after.totals.questions {
+        count(after.totals.questions, "question")
+    } else {
+        format!(
+            "{} and {}",
+            count(before.totals.questions, "question"),
+            count(after.totals.questions, "question")
+        )
+    };
+    let verb = if sample.contains(" and ") {
+        "are"
+    } else {
+        "is"
+    };
+    out.push_str(&format!(
+        "\n{sample} {verb} a small sample. Each question ran once in each run; model output\ncan vary between runs.\n"
     ));
     out
 }

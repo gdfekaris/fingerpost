@@ -159,9 +159,7 @@ pub fn run_with(args: &[String], env: Env) -> Outcome {
         "cards" => cards_command(rest),
         "run" => run_command(rest, env),
         "report" => report_command(rest),
-        name if COMMANDS.contains(&name) => {
-            Outcome::usage_error(format!("the `{name}` command is not built yet."))
-        }
+        "compare" => compare_command(rest),
         other => Outcome::usage_error(format!("unknown command `{other}`.")),
     }
 }
@@ -388,6 +386,33 @@ fn report_command(args: &[String]) -> Outcome {
         Err(message) => return Outcome::input_error(message),
     };
     let markdown = report::render_report(&record);
+    let mut stderr = String::new();
+    if let Err(message) = write_markdown(parsed.last("--md"), &markdown, &mut stderr) {
+        return Outcome::input_error(message);
+    }
+    Outcome {
+        code: 0,
+        stdout: markdown,
+        stderr,
+    }
+}
+
+fn compare_command(args: &[String]) -> Outcome {
+    let parsed = match parse("compare", args, &[], &["--md"]) {
+        Ok(Parsed::Help) => return Outcome::ok(USAGE),
+        Ok(Parsed::Args(parsed)) => parsed,
+        Err(message) => return Outcome::usage_error(message),
+    };
+    let [before, after] = parsed.positionals.as_slice() else {
+        return Outcome::usage_error(
+            "`compare` takes two run files: fingerpost compare <before.json> <after.json>.",
+        );
+    };
+    let (before, after) = match (read_run_file(before), read_run_file(after)) {
+        (Ok(before), Ok(after)) => (before, after),
+        (Err(message), _) | (_, Err(message)) => return Outcome::input_error(message),
+    };
+    let markdown = report::render_compare(&before, &after);
     let mut stderr = String::new();
     if let Err(message) = write_markdown(parsed.last("--md"), &markdown, &mut stderr) {
         return Outcome::input_error(message);
