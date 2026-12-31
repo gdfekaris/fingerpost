@@ -1,6 +1,9 @@
 # Build output
 /target/
 
+# Run files written with the default --out
+/fingerpost-runs/
+
 # Secrets
 .env
 .env.*

@@ -1,0 +1,128 @@
+{
+  "fingerpost": "0.1.0",
+  "prompt_version": 1,
+  "label": "after",
+  "started_at": "2026-12-31T21:40:05Z",
+  "docs_root": "tests/fixtures/docs-good",
+  "git": {
+    "commit": "abc1234",
+    "dirty": false
+  },
+  "provider": "fake",
+  "model": "fake-model",
+  "provider_notes": [],
+  "questions_file": "tests/fixtures/questions.yaml",
+  "questions_hash": "sha256:0b8ded9d9efce367f06214f4c8c84cb403e2479136815ee27b696dce2a0bea0c",
+  "cards": [
+    {
+      "page": "descale-the-kettle.md",
+      "title": "Descale the kettle",
+      "summary": "Remove limescale from the kettle with citric acid so that it boils quickly again.",
+      "title_source": "front-matter",
+      "summary_source": "front-matter"
+    },
+    {
+      "page": "replace-the-filter.md",
+      "title": "Replace the filter",
+      "summary": "Swap the kettle's mesh spout filter for a new one when it is torn or clogged.",
+      "title_source": "front-matter",
+      "summary_source": "front-matter"
+    },
+    {
+      "page": "set-the-keep-warm-timer.md",
+      "title": "Set the keep-warm timer",
+      "summary": "Keep boiled water hot for up to 60 minutes with the kettle's keep-warm button.",
+      "title_source": "front-matter",
+      "summary_source": "front-matter"
+    }
+  ],
+  "results": [
+    {
+      "id": "q01",
+      "ask": "how do I get rid of the white flakes in my water",
+      "page": "descale-the-kettle.md",
+      "route": {
+        "status": "hit",
+        "chosen": "descale-the-kettle.md",
+        "raw": "{\"choice\": 1}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "Add 30 g of citric acid, boil the kettle once, and leave it for 20 minutes."
+      }
+    },
+    {
+      "id": "q02",
+      "ask": "the mesh in the spout is torn, how do I swap it",
+      "page": "replace-the-filter.md",
+      "route": {
+        "status": "hit",
+        "chosen": "replace-the-filter.md",
+        "raw": "{\"choice\": 2}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "Slide the new filter, part number KF-20, down into the guide rails."
+      }
+    },
+    {
+      "id": "q03",
+      "ask": "how long will it keep the water hot",
+      "page": "set-the-keep-warm-timer.md",
+      "route": {
+        "status": "hit",
+        "chosen": "set-the-keep-warm-timer.md",
+        "raw": "{\"choice\": 3}"
+      },
+      "answer": {
+        "status": "pass",
+        "missing": [],
+        "text": "The longest setting is 60 minutes."
+      }
+    },
+    {
+      "id": "q04",
+      "ask": "can I make coffee with it",
+      "page": "none",
+      "route": {
+        "status": "hit",
+        "chosen": null,
+        "raw": "{\"choice\": null}"
+      },
+      "answer": {
+        "status": "skipped",
+        "missing": [],
+        "text": ""
+      }
+    },
+    {
+      "id": "q05",
+      "ask": "my water tastes chalky",
+      "page": [
+        "descale-the-kettle.md",
+        "replace-the-filter.md"
+      ],
+      "route": {
+        "status": "hit",
+        "chosen": "descale-the-kettle.md",
+        "raw": "{\"choice\": 1}"
+      },
+      "answer": {
+        "status": "unchecked",
+        "missing": [],
+        "text": "Descale the kettle with citric acid."
+      }
+    }
+  ],
+  "totals": {
+    "questions": 5,
+    "route_hit": 5,
+    "route_error": 0,
+    "answer_checked": 3,
+    "answer_pass": 3,
+    "answer_unchecked": 1,
+    "answer_skipped": 1
+  }
+}

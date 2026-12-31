@@ -5,11 +5,13 @@ use crate::pages::Page;
 use crate::prompts;
 use crate::provider::{Provider, Request};
 use crate::questions::Question;
+use serde::{Deserialize, Serialize};
 
 /// A longer body is recorded as `error`. It is never cut to fit.
 pub const MAX_BODY_CHARS: usize = 40_000;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum AnswerStatus {
     Pass,
     Fail,
@@ -32,14 +34,16 @@ impl AnswerStatus {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// The field order is the key order of `answer` in a run file.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AnswerResult {
     pub status: AnswerStatus,
     /// The `must_say` strings that the answer lacks.
     pub missing: Vec<String>,
     /// The model's reply, as it came.
     pub text: String,
-    /// Why the status is `error`.
+    /// Why the status is `error`. Written to a run file only when present.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
 

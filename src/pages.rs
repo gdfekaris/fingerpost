@@ -2,13 +2,15 @@
 //! numbered card list that the routing check shows to the model.
 
 use crate::date::Date;
+use serde::{Deserialize, Serialize};
 use serde_yaml_ng::Value;
 
 /// The summary fallback is cut at this many characters.
 pub const SUMMARY_FALLBACK_MAX: usize = 300;
 
 /// Where a card's title or summary came from.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Source {
     FrontMatter,
     Fallback,
@@ -57,7 +59,9 @@ pub struct Page {
 }
 
 /// A page's title and summary. The routing check sees cards only.
-#[derive(Clone, Debug, PartialEq, Eq)]
+///
+/// The field order is the key order of a card in a run file.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Card {
     pub page: String,
     pub title: String,

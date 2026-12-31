@@ -13,4 +13,6 @@ pub mod pages;
 pub mod prompts;
 pub mod provider;
 pub mod questions;
+pub mod report;
 pub mod route;
+pub mod run;

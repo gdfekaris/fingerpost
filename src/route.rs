@@ -5,8 +5,10 @@ use crate::pages::{Card, render_cards};
 use crate::prompts;
 use crate::provider::{Provider, Request};
 use crate::questions::{Expected, Question};
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum RouteStatus {
     Hit,
     Miss,
@@ -23,14 +25,16 @@ impl RouteStatus {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// The field order is the key order of `route` in a run file.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RouteResult {
     pub status: RouteStatus,
     /// The chosen page ID. `None` when the model chose no page, and on error.
     pub chosen: Option<String>,
     /// The model's last reply, as it came.
     pub raw: String,
-    /// Why the status is `error`.
+    /// Why the status is `error`. Written to a run file only when present.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
 

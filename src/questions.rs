@@ -1,5 +1,6 @@
 //! Question sets: parsing, validation, and the questions hash.
 
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_yaml_ng::Value;
 use sha2::{Digest, Sha256};
 
@@ -18,6 +19,34 @@ impl Expected {
             Self::NoPage => &[],
             Self::Pages(pages) => pages,
         }
+    }
+}
+
+/// In a run file, `page` is written the way a question set writes it:
+/// `"none"`, one page ID, or a list of page IDs.
+impl Serialize for Expected {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::NoPage => serializer.serialize_str("none"),
+            Self::Pages(pages) if pages.len() == 1 => serializer.serialize_str(&pages[0]),
+            Self::Pages(pages) => pages.serialize(serializer),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for Expected {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Written {
+            One(String),
+            Many(Vec<String>),
+        }
+        Ok(match Written::deserialize(deserializer)? {
+            Written::One(page) if page == "none" => Self::NoPage,
+            Written::One(page) => Self::Pages(vec![page]),
+            Written::Many(pages) => Self::Pages(pages),
+        })
     }
 }
 

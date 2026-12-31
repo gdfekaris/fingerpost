@@ -1,0 +1,24 @@
+# Questions for the docs-good fixture, in a reader's own words.
+
+- id: q01
+  ask: how do I get rid of the white flakes in my water
+  page: descale-the-kettle.md
+  must_say: ["citric acid"]
+
+- id: q02
+  ask: the mesh in the spout is torn, how do I swap it
+  page: replace-the-filter.md
+  must_say: ["KF-20"]
+
+- id: q03
+  ask: how long will it keep the water hot
+  page: set-the-keep-warm-timer.md
+  must_say: ["60 minutes"]
+
+- id: q04
+  ask: can I make coffee with it
+  page: none
+
+- id: q05
+  ask: my water tastes chalky
+  page: [descale-the-kettle.md, replace-the-filter.md]

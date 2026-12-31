@@ -97,9 +97,54 @@ impl fmt::Display for Date {
     }
 }
 
+/// A moment in UTC, to the second.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Timestamp {
+    pub date: Date,
+    seconds_of_day: u64,
+}
+
+impl Timestamp {
+    pub fn from_unix_seconds(seconds: u64) -> Self {
+        Self {
+            date: Date::from_unix_seconds(seconds),
+            seconds_of_day: seconds % 86_400,
+        }
+    }
+
+    fn hms(self) -> (u64, u64, u64) {
+        (
+            self.seconds_of_day / 3_600,
+            self.seconds_of_day / 60 % 60,
+            self.seconds_of_day % 60,
+        )
+    }
+
+    /// `2026-12-31T19:02:11Z`
+    pub fn iso(self) -> String {
+        let (hour, minute, second) = self.hms();
+        format!("{}T{hour:02}:{minute:02}:{second:02}Z", self.date)
+    }
+
+    /// `20261231T190211Z`, for file names.
+    pub fn compact(self) -> String {
+        let (year, month, day) = self.date.ymd();
+        let (hour, minute, second) = self.hms();
+        format!("{year:04}{month:02}{day:02}T{hour:02}{minute:02}{second:02}Z")
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::Date;
+    use super::{Date, Timestamp};
+
+    #[test]
+    fn formats_a_timestamp_two_ways() {
+        // 2026-12-31 19:02:11 UTC
+        let stamp = Timestamp::from_unix_seconds(1_798_675_200 + 19 * 3_600 + 2 * 60 + 11);
+        assert_eq!(stamp.iso(), "2026-12-31T19:02:11Z");
+        assert_eq!(stamp.compact(), "20261231T190211Z");
+    }
 
     #[test]
     fn parses_and_prints_a_real_date() {

@@ -1,6 +1,8 @@
 //! The one door to a language model. Checks call `Provider::complete` and
 //! never a model API directly, so tests can script the replies.
 
+pub mod anthropic;
+
 use std::fmt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,6 +36,12 @@ impl std::error::Error for ProviderError {}
 
 pub trait Provider {
     fn name(&self) -> &str;
+
+    /// Anything a reader of the run file should know about how the model was
+    /// called, such as a sampling parameter that was left out.
+    fn notes(&self) -> Vec<String> {
+        Vec::new()
+    }
 
     /// Returns the model's reply as text. A provider retries once by itself
     /// on a network error or a rate-limit response before it returns `Err`.
