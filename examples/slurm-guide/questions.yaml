@@ -22,3 +22,28 @@
   ask: I don't understand partitions.
   page: list-partitions-and-nodes.md
   must_say: ["sinfo"]
+- id: q07
+  ask: What is Slurm?
+  page: run-a-first-job.md
+- id: q08
+  ask: When will the new version release?
+  page: none
+- id: q09
+  ask: Why is there a job error?
+  page: find-out-why-a-job-failed.md
+  must_say: ["sacct"]
+- id: q10
+  ask: My job is too slow
+  page: find-out-why-a-job-is-waiting.md
+  must_say: ["scontrol show job"]
+- id: q11
+  ask: How do I find my gpus
+  page: none
+- id: q12
+  ask: No output is shown
+  page: check-job-status.md
+  must_say: ["squeue"]
+- id: q13
+  ask: Where is my work?
+  page: [check-job-status.md, list-partitions-and-nodes.md]
+  must_say: ["squeue", "sinfo"]
