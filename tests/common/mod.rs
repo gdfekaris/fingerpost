@@ -34,3 +34,81 @@ pub fn lint_folder(folder: &str, strict: bool) -> Vec<Finding> {
         files::exists_under(Path::new(folder), relative)
     })
 }
+
+/// A provider that returns scripted replies in order and records what it was
+/// asked. It makes no network call.
+pub struct FakeProvider {
+    script: std::collections::VecDeque<Result<String, String>>,
+    pub requests: Vec<SentRequest>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SentRequest {
+    pub system: String,
+    pub user: String,
+    pub max_tokens: u32,
+}
+
+impl FakeProvider {
+    /// Each reply is returned as written.
+    pub fn replying(replies: &[&str]) -> Self {
+        Self::scripted(
+            replies
+                .iter()
+                .map(|reply| Ok((*reply).to_string()))
+                .collect(),
+        )
+    }
+
+    /// `Ok` is a reply; `Err` is a provider failure with that message.
+    pub fn scripted(script: Vec<Result<String, String>>) -> Self {
+        Self {
+            script: script.into(),
+            requests: Vec::new(),
+        }
+    }
+
+    pub fn calls(&self) -> usize {
+        self.requests.len()
+    }
+}
+
+impl fingerpost::provider::Provider for FakeProvider {
+    fn name(&self) -> &str {
+        "fake"
+    }
+
+    fn complete(
+        &mut self,
+        request: &fingerpost::provider::Request,
+    ) -> Result<String, fingerpost::provider::ProviderError> {
+        self.requests.push(SentRequest {
+            system: request.system.to_string(),
+            user: request.user.to_string(),
+            max_tokens: request.max_tokens,
+        });
+        self.script
+            .pop_front()
+            .expect("the fake provider's script ran out")
+            .map_err(fingerpost::provider::ProviderError::new)
+    }
+}
+
+pub fn question(
+    id: &str,
+    ask: &str,
+    pages: &[&str],
+    must_say: &[&str],
+) -> fingerpost::questions::Question {
+    use fingerpost::questions::{Expected, Question};
+    Question {
+        id: id.to_string(),
+        ask: ask.to_string(),
+        page: if pages.is_empty() {
+            Expected::NoPage
+        } else {
+            Expected::Pages(pages.iter().map(|page| (*page).to_string()).collect())
+        },
+        must_say: must_say.iter().map(|s| (*s).to_string()).collect(),
+    }
+}
