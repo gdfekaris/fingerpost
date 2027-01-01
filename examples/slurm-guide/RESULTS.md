@@ -61,12 +61,12 @@ After the change, the question reached the right page.
 draws the question to the waiting page. That page explains why a job has not
 started. It does not explain why a job runs slowly, so the model replied
 `NOT_FOUND`. A summary can be tuned to win the routing while the page still
-lacks the answer. The answer check caught that. The honest fix is new
+lacks the answer. The answer check caught that. The fix is new
 content, and none was written.
 
 **q07 was not fixed.** The guide has no page that says what Slurm is. The
 question expects the first-job page, and the model chose no page in both runs.
-That choice is defensible. The miss stands as a gap in the guide.
+That choice is defensible. The miss remains a gap in the guide.
 
 **q11 is an error in both runs.** The question expects no page. The model
 must reply with JSON, and both times it replied with a sentence instead,
@@ -91,8 +91,7 @@ page, which does mention the `gpu` partition.
   are the ones in the next commit.
 - **The answer check is a string search.** It confirms that an answer
   contains a given string. It does not confirm that the answer is correct.
-- **The questions were written by one person on one afternoon**, by someone
-  new to Slurm. They are not drawn from real support requests.
+- **The questions are a blend, made on one afternoon.** Some were written by someone new to Slurm. Others were created by an Agent and then revised. They are not drawn from real support requests.
 
 ## How this example was made
 
